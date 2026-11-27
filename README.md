@@ -5,7 +5,9 @@ Django REST Framework API for a 24-location warehouse, with role-based access, i
 - UI and primary documentation: https://github.com/prince5433/aeonscan-warehouse-ui
 - API source: https://github.com/prince5433/aeonscan-warehouse-api
 - Runtime: **Python 3.12** (verified with 3.12.10), Django 5.2 LTS.
-- Hosting is pending; no public API endpoint is claimed yet.
+- Hosted API: https://aeonscan-warehouse-api.onrender.com
+- Public health endpoint: https://aeonscan-warehouse-api.onrender.com/health/
+- Browser login: https://aeonscan-warehouse-ui.onrender.com/login
 
 ## Local setup
 
@@ -85,9 +87,9 @@ Django creates and destroys a separate file-backed test database (default: `SQLI
 
 The suite verifies stock lifecycle, conflict rollback, stale unload prevention, quantity validation, authorization, last-admin protection, session revocation, setup idempotence, daily history and concurrent load serialization. See the UI repository's `TEST_RESULTS.md` for actual recorded results and Playwright instructions.
 
-## Hosted deployment preparation
+## Hosted deployment
 
-`render.yaml` is an optional free-plan deployment blueprint, **not evidence of a completed deployment**. Set private runtime variables in your provider, use a persistent PostgreSQL database, and set the three hosted usernames to `demo_admin`, `demo_auditor`, `demo_technician`. Give them distinct private disposable passwords. Never commit those passwords or database credentials.
+The API is deployed as a free Render Python web service in Oregon, connected to a separate Render PostgreSQL 18 database in the same region using its internal TLS connection. The three hosted usernames are `demo_admin`, `demo_auditor`, `demo_technician`; each has a distinct private disposable password. Passwords, database credentials and the production Django secret are supplied through Render environment variables and are never committed. `render.yaml` is an optional blueprint for reproducing the service configuration; the current services were configured through Render's dashboard.
 
 Startup on a Linux host:
 
@@ -99,4 +101,4 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
 
 This requires the six seed variables on the host at startup. Seed is intentionally idempotent. On hosting set `DJANGO_DEBUG=false`, your secret, allowed API hostname, and exact UI CORS origin. No hosted SQLite on ephemeral disks.
 
-Free hosting can have cold starts and quotas. Keep the demo available through 15 December 2026 where provider terms permit. Deployment and PostgreSQL execution have not yet been verified.
+Free Render web services sleep after 15 minutes without incoming traffic and can take about a minute to wake. Workspace quotas are shared with other services. The free PostgreSQL instance expires on **27 December 2026**, according to its Render dashboard; it is not permanent hosting. Keep the demo available through **15 December 2026** where provider terms permit, without buying an upgrade. Hosted verification results are recorded in the UI repository's `TEST_RESULTS.md`. Idle cold-start timing was not benchmarked; the browser suite runs against active services.
